@@ -1,5 +1,6 @@
 using System;
 using CoinGame.Core;
+using CoinGame.Saving;
 using UnityEngine;
 
 namespace CoinGame.Economy
@@ -12,6 +13,18 @@ namespace CoinGame.Economy
 
         public event Action<int> BalanceChanged;
 
+        protected override void Awake()
+        {
+            base.Awake();
+
+            if (Instance != this)
+            {
+                return;
+            }
+
+            _balance = SaveService.LoadBalance(_balance);
+        }
+
         public void Add(int amount)
         {
             if (amount <= 0)
@@ -20,6 +33,8 @@ namespace CoinGame.Economy
             }
 
             _balance += amount;
+
+            SaveService.SaveBalance(_balance);
             BalanceChanged?.Invoke(_balance);
         }
 
@@ -31,6 +46,8 @@ namespace CoinGame.Economy
             }
 
             _balance -= amount;
+
+            SaveService.SaveBalance(_balance);
             BalanceChanged?.Invoke(_balance);
 
             return true;
